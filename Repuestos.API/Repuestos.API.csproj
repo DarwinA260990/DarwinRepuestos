@@ -18,6 +18,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Repuestos.Domain\Repuestos.Domain.csproj" />
     <ProjectReference Include="..\Repuestos.Infrastructure\Repuestos.Infrastructure.csproj" />
+    <ProjectReference Include="..\Repuestos.Application\Repuestos.Application.csproj" />
   </ItemGroup>
 
 </Project>

@@ -1,3 +1,5 @@
+using Repuestos.Application.Contract;
+using Repuestos.Application.Services;
 using Repuestos.Domain.Repository;
 using Repuestos.Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
@@ -19,6 +21,8 @@ builder.Services.AddDbContext<DataContext>(options =>
 
 builder.Services.AddScoped<IMarcaRepository, MarcaRepository>();
 builder.Services.AddScoped<IRepuestoRepository, RepuestoRepository>();
+builder.Services.AddScoped<IMarcaService, MarcaService>();
+builder.Services.AddScoped<IRepuestoService, RepuestoService>();
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())

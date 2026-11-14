@@ -1,136 +1,94 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Repuestos.API.Models.Dtos;
-using Repuestos.API.Models.Entities;
-using Repuestos.Domain.Repository;
+using Repuestos.Application.Contract;
 
-namespace Repuestos.API.Controllers
+namespace Repuestos.API.Controllers;
+
+[ApiController]
+[Route("api/[controller]")]
+public class MarcasController : ControllerBase
 {
-    [ApiController]
-    [Route("api/[controller]")]
-    public class MarcasController : ControllerBase
+    private readonly IMarcaService _marcas;
+
+    public MarcasController(IMarcaService marcas)
     {
-        private readonly IMarcaRepository _marcas;
+        _marcas = marcas;
+    }
 
-        public MarcasController(IMarcaRepository marcas)
+    [HttpGet]
+    public ActionResult<IEnumerable<MarcaDto>> GetAll()
+    {
+        return Ok(_marcas.ObtenerTodas());
+    }
+
+    [HttpGet("{id:int}")]
+    public ActionResult<MarcaDto> GetById(int id)
+    {
+        try
         {
-            _marcas = marcas;
+            return Ok(_marcas.ObtenerPorId(id));
         }
-
-        // GET: api/Marcas
-        [HttpGet]
-        public ActionResult<IEnumerable<MarcaDto>> GetAll()
+        catch (ArgumentException ex)
         {
-            var marcas = _marcas.ObtenerTodos()
-                .Select(m => new MarcaDto
-                {
-                    Id = m.Id,
-                    Nombre = m.Nombre
-                })
-                .ToList();
-
-            return Ok(marcas);
+            return BadRequest(ex.Message);
         }
-
-        // GET: api/Marcas/1
-        [HttpGet("{id:int}")]
-        public ActionResult<MarcaDto> GetById(int id)
+        catch (KeyNotFoundException ex)
         {
-            var marca = _marcas.ObtenerPorId(id);
-
-            if (marca == null)
-            {
-                return NotFound("La marca no existe.");
-            }
-
-            var resultado = new MarcaDto
-            {
-                Id = marca.Id,
-                Nombre = marca.Nombre
-            };
-
-            return Ok(resultado);
+            return NotFound(ex.Message);
         }
+    }
 
-        // POST: api/Marcas
-        [HttpPost]
-        public ActionResult<MarcaDto> Create(CreateMarcaDto dto)
+    [HttpPost]
+    public ActionResult<MarcaDto> Create(CreateMarcaDto dto)
+    {
+        try
         {
-            if (string.IsNullOrWhiteSpace(dto.Nombre)
-                || dto.Nombre.Trim().Length > 100)
-            {
-                return BadRequest(
-                    "El nombre es obligatorio y debe tener hasta 100 caracteres.");
-            }
-
-            var marca = new Marca
-            {
-                Nombre = dto.Nombre.Trim()
-            };
-
-            _marcas.Agregar(marca);
-
-            var resultado = new MarcaDto
-            {
-                Id = marca.Id,
-                Nombre = marca.Nombre
-            };
-
-            return CreatedAtAction(
-                nameof(GetById),
-                new { id = marca.Id },
-                resultado);
+            var marca = _marcas.Crear(dto);
+            return CreatedAtAction(nameof(GetById), new { id = marca.Id }, marca);
         }
-
-        // PUT: api/Marcas/1
-        [HttpPut("{id:int}")]
-        public IActionResult Update(int id, UpdateMarcaDto dto)
+        catch (ArgumentException ex)
         {
-            if (id != dto.Id)
-            {
-                return BadRequest(
-                    "El ID de la URL debe coincidir con el ID enviado.");
-            }
+            return BadRequest(ex.Message);
+        }
+    }
 
-            if (string.IsNullOrWhiteSpace(dto.Nombre)
-                || dto.Nombre.Trim().Length > 100)
-            {
-                return BadRequest(
-                    "El nombre es obligatorio y debe tener hasta 100 caracteres.");
-            }
-
-            var marca = _marcas.ObtenerPorId(id);
-
-            if (marca == null)
-            {
-                return NotFound("La marca no existe.");
-            }
-
-            marca.Nombre = dto.Nombre.Trim();
-            _marcas.Actualizar(marca);
-
+    [HttpPut("{id:int}")]
+    public IActionResult Update(int id, UpdateMarcaDto dto)
+    {
+        try
+        {
+            _marcas.Actualizar(id, dto);
             return NoContent();
         }
-
-        // DELETE: api/Marcas/1
-        [HttpDelete("{id:int}")]
-        public IActionResult Delete(int id)
+        catch (ArgumentException ex)
         {
-            var marca = _marcas.ObtenerPorId(id);
+            return BadRequest(ex.Message);
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(ex.Message);
+        }
+    }
 
-            if (marca == null)
-            {
-                return NotFound("La marca no existe.");
-            }
-
-            if (_marcas.TieneRepuestos(id))
-            {
-                return BadRequest(
-                    "No puedes eliminar una marca que tiene repuestos asociados.");
-            }
-
-            _marcas.Eliminar(marca);
-
+    [HttpDelete("{id:int}")]
+    public IActionResult Delete(int id)
+    {
+        try
+        {
+            _marcas.Eliminar(id);
             return NoContent();
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(ex.Message);
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(ex.Message);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(ex.Message);
         }
     }
 }
