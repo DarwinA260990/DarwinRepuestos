@@ -1,4 +1,4 @@
-﻿using Azure.Core;
+﻿
 
 namespace Repuestos.API.Models.Entities
 {

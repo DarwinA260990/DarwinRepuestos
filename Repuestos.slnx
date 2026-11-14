@@ -1,3 +1,5 @@
 <Solution>
   <Project Path="Repuestos.API/Repuestos.API.csproj" />
+  <Project Path="Repuestos.Domain/Repuestos.Domain.csproj" />
+  <Project Path="Repuestos.Infrastructure/Repuestos.Infrastructure.csproj" />
 </Solution>

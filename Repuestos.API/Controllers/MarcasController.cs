@@ -1,8 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using Repuestos.API.Data;
 using Repuestos.API.Models.Dtos;
 using Repuestos.API.Models.Entities;
+using Repuestos.Domain.Repository;
 
 namespace Repuestos.API.Controllers
 {
@@ -10,18 +9,18 @@ namespace Repuestos.API.Controllers
     [Route("api/[controller]")]
     public class MarcasController : ControllerBase
     {
-        private readonly DataContext _context;
+        private readonly IMarcaRepository _marcas;
 
-        public MarcasController(DataContext context)
+        public MarcasController(IMarcaRepository marcas)
         {
-            _context = context;
+            _marcas = marcas;
         }
 
         // GET: api/Marcas
         [HttpGet]
         public ActionResult<IEnumerable<MarcaDto>> GetAll()
         {
-            var marcas = _context.Marcas
+            var marcas = _marcas.ObtenerTodos()
                 .Select(m => new MarcaDto
                 {
                     Id = m.Id,
@@ -36,7 +35,7 @@ namespace Repuestos.API.Controllers
         [HttpGet("{id:int}")]
         public ActionResult<MarcaDto> GetById(int id)
         {
-            var marca = _context.Marcas.Find(id);
+            var marca = _marcas.ObtenerPorId(id);
 
             if (marca == null)
             {
@@ -68,8 +67,7 @@ namespace Repuestos.API.Controllers
                 Nombre = dto.Nombre.Trim()
             };
 
-            _context.Marcas.Add(marca);
-            _context.SaveChanges();
+            _marcas.Agregar(marca);
 
             var resultado = new MarcaDto
             {
@@ -100,7 +98,7 @@ namespace Repuestos.API.Controllers
                     "El nombre es obligatorio y debe tener hasta 100 caracteres.");
             }
 
-            var marca = _context.Marcas.Find(id);
+            var marca = _marcas.ObtenerPorId(id);
 
             if (marca == null)
             {
@@ -108,8 +106,7 @@ namespace Repuestos.API.Controllers
             }
 
             marca.Nombre = dto.Nombre.Trim();
-
-            _context.SaveChanges();
+            _marcas.Actualizar(marca);
 
             return NoContent();
         }
@@ -118,21 +115,20 @@ namespace Repuestos.API.Controllers
         [HttpDelete("{id:int}")]
         public IActionResult Delete(int id)
         {
-            var marca = _context.Marcas.Find(id);
+            var marca = _marcas.ObtenerPorId(id);
 
             if (marca == null)
             {
                 return NotFound("La marca no existe.");
             }
 
-            if (_context.Repuestos.Any(r => r.MarcaId == id))
+            if (_marcas.TieneRepuestos(id))
             {
                 return BadRequest(
                     "No puedes eliminar una marca que tiene repuestos asociados.");
             }
 
-            _context.Marcas.Remove(marca);
-            _context.SaveChanges();
+            _marcas.Eliminar(marca);
 
             return NoContent();
         }

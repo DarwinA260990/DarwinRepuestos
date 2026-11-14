@@ -1,227 +1,146 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using Repuestos.API.Data;
 using Repuestos.API.Models.Dtos;
 using Repuestos.API.Models.Entities;
+using Repuestos.Domain.Repository;
 
-namespace Repuestos.API.Controllers
+namespace Repuestos.API.Controllers;
+
+[ApiController]
+[Route("api/[controller]")]
+public class RepuestosController : ControllerBase
 {
-    [ApiController]
-    [Route("api/[controller]")]
-    public class RepuestosController : ControllerBase
+    private readonly IRepuestoRepository _repuestos;
+    private readonly IMarcaRepository _marcas;
+
+    public RepuestosController(
+        IRepuestoRepository repuestos,
+        IMarcaRepository marcas)
     {
-        private readonly DataContext _context;
+        _repuestos = repuestos;
+        _marcas = marcas;
+    }
 
-        public RepuestosController(DataContext context)
+    [HttpGet]
+    public ActionResult<IEnumerable<RepuestoDto>> GetAll()
+    {
+        return Ok(_repuestos.ObtenerTodos().Select(ADto).ToList());
+    }
+
+    [HttpGet("{id:int}")]
+    public ActionResult<RepuestoDto> GetById(int id)
+    {
+        var repuesto = _repuestos.ObtenerPorId(id);
+
+        if (repuesto == null)
+            return NotFound("El repuesto no existe.");
+
+        return Ok(ADto(repuesto));
+    }
+
+    [HttpPost]
+    public ActionResult<RepuestoDto> Create(CreateRepuestoDto dto)
+    {
+        var error = ValidarCampos(dto.Codigo, dto.Nombre, dto.Precio, dto.Cantidad);
+        if (error != null)
+            return BadRequest(error);
+
+        var marca = _marcas.ObtenerPorId(dto.MarcaId);
+        if (marca == null)
+            return BadRequest("La marca indicada no existe.");
+
+        var codigo = dto.Codigo.Trim();
+        if (_repuestos.ExisteCodigo(codigo))
+            return Conflict("Ya existe un repuesto con ese código.");
+
+        var repuesto = new Repuesto
         {
-            _context = context;
-        }
+            Codigo = codigo,
+            Nombre = dto.Nombre.Trim(),
+            Precio = dto.Precio,
+            Cantidad = dto.Cantidad,
+            MarcaId = marca.Id,
+            Marca = marca
+        };
 
-        // GET: api/Repuestos
-        [HttpGet]
-        public ActionResult<IEnumerable<RepuestoDto>> GetAll()
-        {
-            var repuestos = _context.Repuestos
-                .Include(r => r.Marca)
-                .Select(r => new RepuestoDto
-                {
-                    Id = r.Id,
-                    Codigo = r.Codigo,
-                    Nombre = r.Nombre,
-                    Precio = r.Precio,
-                    Cantidad = r.Cantidad,
-                    MarcaId = r.MarcaId,
-                    MarcaNombre = r.Marca.Nombre
-                })
-                .ToList();
+        _repuestos.Agregar(repuesto);
 
-            return Ok(repuestos);
-        }
+        return CreatedAtAction(nameof(GetById),
+            new { id = repuesto.Id }, ADto(repuesto));
+    }
 
-        // GET: api/Repuestos/1
-        [HttpGet("{id:int}")]
-        public ActionResult<RepuestoDto> GetById(int id)
-        {
-            var repuesto = _context.Repuestos
-                .Include(r => r.Marca)
-                .FirstOrDefault(r => r.Id == id);
+    [HttpPut("{id:int}")]
+    public IActionResult Update(int id, UpdateRepuestoDto dto)
+    {
+        if (id != dto.Id)
+            return BadRequest("El ID de la URL debe coincidir con el ID enviado.");
 
-            if (repuesto == null)
-            {
-                return NotFound("El repuesto no existe.");
-            }
+        var error = ValidarCampos(dto.Codigo, dto.Nombre, dto.Precio, dto.Cantidad);
+        if (error != null)
+            return BadRequest(error);
 
-            var resultado = new RepuestoDto
-            {
-                Id = repuesto.Id,
-                Codigo = repuesto.Codigo,
-                Nombre = repuesto.Nombre,
-                Precio = repuesto.Precio,
-                Cantidad = repuesto.Cantidad,
-                MarcaId = repuesto.MarcaId,
-                MarcaNombre = repuesto.Marca.Nombre
-            };
+        var repuesto = _repuestos.ObtenerPorId(id);
+        if (repuesto == null)
+            return NotFound("El repuesto no existe.");
 
-            return Ok(resultado);
-        }
+        var marca = _marcas.ObtenerPorId(dto.MarcaId);
+        if (marca == null)
+            return BadRequest("La marca indicada no existe.");
 
-        // POST: api/Repuestos
-        [HttpPost]
-        public ActionResult<RepuestoDto> Create(CreateRepuestoDto dto)
-        {
-            if (string.IsNullOrWhiteSpace(dto.Codigo)
-                || dto.Codigo.Trim().Length > 50)
-            {
-                return BadRequest(
-                    "El código es obligatorio y debe tener hasta 50 caracteres.");
-            }
+        var codigo = dto.Codigo.Trim();
+        if (_repuestos.ExisteCodigo(codigo, id))
+            return Conflict("Ya existe un repuesto con ese código.");
 
-            if (string.IsNullOrWhiteSpace(dto.Nombre)
-                || dto.Nombre.Trim().Length > 150)
-            {
-                return BadRequest(
-                    "El nombre es obligatorio y debe tener hasta 150 caracteres.");
-            }
+        repuesto.Codigo = codigo;
+        repuesto.Nombre = dto.Nombre.Trim();
+        repuesto.Precio = dto.Precio;
+        repuesto.Cantidad = dto.Cantidad;
+        repuesto.MarcaId = marca.Id;
+        repuesto.Marca = marca;
 
-            if (dto.Precio <= 0 || dto.Precio > 9999999999999999.99m
-                || decimal.Round(dto.Precio, 2) != dto.Precio)
-            {
-                return BadRequest(
-                    "El precio debe ser mayor que cero, tener como máximo "
-                    + "dos decimales y no superar 9999999999999999.99.");
-            }
+        _repuestos.Actualizar(repuesto);
 
-            if (dto.Cantidad < 0)
-            {
-                return BadRequest("La cantidad no puede ser negativa.");
-            }
+        return NoContent();
+    }
 
-            var marca = _context.Marcas.Find(dto.MarcaId);
+    [HttpDelete("{id:int}")]
+    public IActionResult Delete(int id)
+    {
+        var repuesto = _repuestos.ObtenerPorId(id);
+        if (repuesto == null)
+            return NotFound("El repuesto no existe.");
 
-            if (marca == null)
-            {
-                return BadRequest("La marca indicada no existe.");
-            }
+        _repuestos.Eliminar(repuesto);
 
-            var codigo = dto.Codigo.Trim();
+        return NoContent();
+    }
 
-            if (_context.Repuestos.Any(r => r.Codigo == codigo))
-            {
-                return Conflict("Ya existe un repuesto con ese código.");
-            }
+    private static RepuestoDto ADto(Repuesto repuesto) => new()
+    {
+        Id = repuesto.Id,
+        Codigo = repuesto.Codigo,
+        Nombre = repuesto.Nombre,
+        Precio = repuesto.Precio,
+        Cantidad = repuesto.Cantidad,
+        MarcaId = repuesto.MarcaId,
+        MarcaNombre = repuesto.Marca.Nombre
+    };
 
-            var repuesto = new Repuesto
-            {
-                Codigo = codigo,
-                Nombre = dto.Nombre.Trim(),
-                Precio = dto.Precio,
-                Cantidad = dto.Cantidad,
-                MarcaId = dto.MarcaId
-            };
+    private static string? ValidarCampos(
+        string? codigo, string? nombre, decimal precio, int cantidad)
+    {
+        if (string.IsNullOrWhiteSpace(codigo) || codigo.Trim().Length > 50)
+            return "El código es obligatorio y debe tener hasta 50 caracteres.";
 
-            _context.Repuestos.Add(repuesto);
-            _context.SaveChanges();
+        if (string.IsNullOrWhiteSpace(nombre) || nombre.Trim().Length > 150)
+            return "El nombre es obligatorio y debe tener hasta 150 caracteres.";
 
-            var resultado = new RepuestoDto
-            {
-                Id = repuesto.Id,
-                Codigo = repuesto.Codigo,
-                Nombre = repuesto.Nombre,
-                Precio = repuesto.Precio,
-                Cantidad = repuesto.Cantidad,
-                MarcaId = repuesto.MarcaId,
-                MarcaNombre = marca.Nombre
-            };
+        if (precio <= 0 || precio > 9999999999999999.99m
+            || decimal.Round(precio, 2) != precio)
+            return "El precio debe ser positivo, estar dentro del rango permitido y tener hasta dos decimales.";
 
-            return CreatedAtAction(
-                nameof(GetById),
-                new { id = repuesto.Id },
-                resultado);
-        }
+        if (cantidad < 0)
+            return "La cantidad no puede ser negativa.";
 
-        // PUT: api/Repuestos/1
-        [HttpPut("{id:int}")]
-        public IActionResult Update(int id, UpdateRepuestoDto dto)
-        {
-            if (id != dto.Id)
-            {
-                return BadRequest(
-                    "El ID de la URL debe coincidir con el ID enviado.");
-            }
-
-            var repuesto = _context.Repuestos.Find(id);
-
-            if (repuesto == null)
-            {
-                return NotFound("El repuesto no existe.");
-            }
-
-            if (string.IsNullOrWhiteSpace(dto.Codigo)
-                || dto.Codigo.Trim().Length > 50)
-            {
-                return BadRequest(
-                    "El código es obligatorio y debe tener hasta 50 caracteres.");
-            }
-
-            if (string.IsNullOrWhiteSpace(dto.Nombre)
-                || dto.Nombre.Trim().Length > 150)
-            {
-                return BadRequest(
-                    "El nombre es obligatorio y debe tener hasta 150 caracteres.");
-            }
-
-            if (dto.Precio <= 0 || dto.Precio > 9999999999999999.99m
-                || decimal.Round(dto.Precio, 2) != dto.Precio)
-            {
-                return BadRequest(
-                    "El precio debe ser mayor que cero, tener como máximo "
-                    + "dos decimales y no superar 9999999999999999.99.");
-            }
-
-            if (dto.Cantidad < 0)
-            {
-                return BadRequest("La cantidad no puede ser negativa.");
-            }
-
-            if (!_context.Marcas.Any(m => m.Id == dto.MarcaId))
-            {
-                return BadRequest("La marca indicada no existe.");
-            }
-
-            var codigo = dto.Codigo.Trim();
-
-            if (_context.Repuestos.Any(
-                r => r.Codigo == codigo && r.Id != id))
-            {
-                return Conflict("Ya existe otro repuesto con ese código.");
-            }
-
-            repuesto.Codigo = codigo;
-            repuesto.Nombre = dto.Nombre.Trim();
-            repuesto.Precio = dto.Precio;
-            repuesto.Cantidad = dto.Cantidad;
-            repuesto.MarcaId = dto.MarcaId;
-
-            _context.SaveChanges();
-
-            return NoContent();
-        }
-
-        // DELETE: api/Repuestos/1
-        [HttpDelete("{id:int}")]
-        public IActionResult Delete(int id)
-        {
-            var repuesto = _context.Repuestos.Find(id);
-
-            if (repuesto == null)
-            {
-                return NotFound("El repuesto no existe.");
-            }
-
-            _context.Repuestos.Remove(repuesto);
-            _context.SaveChanges();
-
-            return NoContent();
-        }
+        return null;
     }
 }
