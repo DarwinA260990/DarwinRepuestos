@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
-using Repuestos.API.Data;
-using Repuestos.API.Models.Entities;
+using Repuestos.Infrastructure.Context;
+using Repuestos.Domain.Entities;
 using Repuestos.Domain.Repository;
 
 namespace Repuestos.Infrastructure.Repositories;

@@ -1,0 +1,34 @@
+@api = https://localhost:7123/api
+
+### Marcas
+GET {{api}}/Marcas
+
+### Crear marca (guardar el ID devuelto)
+POST {{api}}/Marcas
+Content-Type: application/json
+
+{"nombre":"Bosch"}
+
+### Crear repuesto: reemplazar marcaId con el ID real
+POST {{api}}/Repuestos
+Content-Type: application/json
+
+{"codigo":"F-001","nombre":"Filtro de aceite","precio":450.50,"cantidad":10,"marcaId":1}
+
+### Crear cliente
+POST {{api}}/Clientes
+Content-Type: application/json
+
+{"nombre":"Ana Pérez","documento":"DOC-001","telefono":"8095550100","direccion":"Santo Domingo"}
+
+### Venta: reemplazar los identificadores con los devueltos por la API
+POST {{api}}/Ventas
+Content-Type: application/json
+
+{"clienteId":1,"detalles":[{"repuestoId":1,"cantidad":2}]}
+
+### Consultar ventas
+GET {{api}}/Ventas
+
+### Consultar inventario después de vender
+GET {{api}}/Repuestos

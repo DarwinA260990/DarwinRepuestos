@@ -1,4 +1,4 @@
-﻿namespace Repuestos.API.Models.Entities
+namespace Repuestos.Domain.Entities
 {
     public class Repuesto
     {

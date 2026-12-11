@@ -1,4 +1,4 @@
-using Repuestos.API.Models.Dtos;
+using Repuestos.Application.Dtos;
 
 namespace Repuestos.Application.Contract;
 

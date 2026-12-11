@@ -1,0 +1,16 @@
+digraph Clases { graph [rankdir=TB, nodesep=.6,ranksep=.65,bgcolor="white",pad=.15,splines=polyline]; node [shape=plain,fontname="Arial",fontsize=12]; edge [fontname="Arial",fontsize=11,color="#436852"];
+Persona [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#436852"><TR><TD BGCOLOR="#E0EDDF"><B>Persona (abstracta)</B></TD></TR><TR><TD ALIGN="LEFT">Id: int<BR ALIGN="LEFT"/>Nombre, Documento: string<BR ALIGN="LEFT"/>Telefono, Direccion: string</TD></TR><TR><TD ALIGN="LEFT">ObtenerIdentificacion(): string (abstracto)</TD></TR></TABLE>>];
+Marca [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#436852"><TR><TD BGCOLOR="#E0EDDF"><B>Marca</B></TD></TR><TR><TD ALIGN="LEFT">Id: int<BR ALIGN="LEFT"/>Nombre: string<BR ALIGN="LEFT"/>Repuestos: List&lt;Repuesto&gt;</TD></TR></TABLE>>];
+Cliente [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#436852"><TR><TD BGCOLOR="#E0EDDF"><B>Cliente</B></TD></TR><TR><TD ALIGN="LEFT">Hereda los atributos de Persona</TD></TR><TR><TD ALIGN="LEFT">Cliente() / Cliente(datos personales)<BR ALIGN="LEFT"/>ObtenerIdentificacion(): string</TD></TR></TABLE>>];
+Repuesto [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#436852"><TR><TD BGCOLOR="#E0EDDF"><B>Repuesto</B></TD></TR><TR><TD ALIGN="LEFT">Id, Cantidad, MarcaId: int<BR ALIGN="LEFT"/>Codigo, Nombre: string<BR ALIGN="LEFT"/>Precio: decimal</TD></TR></TABLE>>];
+Venta [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#436852"><TR><TD BGCOLOR="#E0EDDF"><B>Venta</B></TD></TR><TR><TD ALIGN="LEFT">Id, ClienteId: int<BR ALIGN="LEFT"/>Fecha: DateTime / Total: decimal<BR ALIGN="LEFT"/>Datos históricos del cliente<BR ALIGN="LEFT"/>Detalles: List&lt;DetalleVenta&gt;</TD></TR><TR><TD ALIGN="LEFT">Venta() / Venta(cliente)<BR ALIGN="LEFT"/>CalcularTotal(): decimal<BR ALIGN="LEFT"/>CalcularTotal(detalles): decimal</TD></TR></TABLE>>];
+DetalleVenta [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#436852"><TR><TD BGCOLOR="#E0EDDF"><B>DetalleVenta</B></TD></TR><TR><TD ALIGN="LEFT">Id, VentaId, RepuestoId: int<BR ALIGN="LEFT"/>Codigo, Nombre: string<BR ALIGN="LEFT"/>Cantidad: int / Precio: decimal</TD></TR><TR><TD ALIGN="LEFT">DetalleVenta()<BR ALIGN="LEFT"/>DetalleVenta(repuesto, cantidad)</TD></TR></TABLE>>];
+{rank=same;Persona;Marca;}
+{rank=same;Cliente;Repuesto;}
+{rank=same;Venta;DetalleVenta;}
+Persona -> Cliente [dir=back,arrowtail=empty,label="hereda"];
+Marca -> Repuesto [label="1 a 0..*"];
+Cliente -> Venta [label="1 a 0..*"];
+Repuesto -> DetalleVenta [label="1 a 0..*"];
+Venta -> DetalleVenta [label="1 a 1..*",constraint=false];
+}

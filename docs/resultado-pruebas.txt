@@ -1,0 +1,42 @@
+OK 01 Crear marca
+OK 02 Nombre de marca obligatorio
+OK 03 Crear cliente
+OK 04 Documento único
+OK 05 Validar cliente: nombre
+OK 06 Validar cliente: documento
+OK 07 Validar cliente: telefono
+OK 08 Validar cliente: direccion
+OK 09 Rechazar teléfono sin dígitos
+OK 10 Crear repuesto
+OK 11 Código de repuesto único
+OK 12 Validar repuesto: codigo=
+OK 13 Validar repuesto: nombre=
+OK 14 Validar repuesto: precio=0
+OK 15 Validar repuesto: precio=1.234
+OK 16 Validar repuesto: cantidad=-1
+OK 17 Validar repuesto: marcaId=99999
+OK 18 Venta requiere detalles
+OK 19 Cliente debe existir
+OK 20 Rechazar stock insuficiente
+OK 21 Revertir venta si una línea no existe
+OK 22 Consultar stock tras fallo
+OK 23 Fallo no descuenta existencias
+OK 24 Consultar ventas tras fallo
+OK 25 Fallo no guarda factura parcial
+OK 26 Registrar venta con líneas repetidas
+OK 27 Total usa el precio del servidor y suma cantidades
+OK 28 Consultar inventario vendido
+OK 29 Venta descuenta 3 unidades
+OK 30 Proteger marca relacionada
+OK 31 Proteger cliente con ventas
+OK 32 Proteger repuesto facturado
+OK 33 Editar cliente
+OK 34 Editar precio actual
+OK 35 Consultar factura histórica
+OK 36 Factura conserva cliente y precio originales
+OK 37 Registro inexistente
+OK 38 Crear cliente temporal
+OK 39 Eliminar cliente sin ventas
+OK 40 Polimorfismo de Persona
+OK 41 Sobrecargas de CalcularTotal
+RESULTADO: 41 comprobaciones correctas.

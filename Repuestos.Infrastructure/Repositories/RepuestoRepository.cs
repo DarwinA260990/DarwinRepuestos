@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
-using Repuestos.API.Data;
-using Repuestos.API.Models.Entities;
+using Repuestos.Infrastructure.Context;
+using Repuestos.Domain.Entities;
 using Repuestos.Domain.Repository;
 
 namespace Repuestos.Infrastructure.Repositories;
@@ -42,6 +42,8 @@ public class RepuestoRepository : IRepuestoRepository
 
     public void Eliminar(Repuesto repuesto)
     {
+        if (_context.DetallesVenta.Any(d => d.RepuestoId == repuesto.Id))
+            throw new InvalidOperationException("No puedes eliminar un repuesto con ventas registradas.");
         _context.Repuestos.Remove(repuesto);
         _context.SaveChanges();
     }

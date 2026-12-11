@@ -1,5 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Repuestos.API.Models.Dtos;
+using Microsoft.AspNetCore.Mvc;
+using Repuestos.Application.Dtos;
 using Repuestos.Application.Contract;
 
 namespace Repuestos.API.Controllers;

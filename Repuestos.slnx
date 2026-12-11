@@ -3,4 +3,6 @@
   <Project Path="Repuestos.Application/Repuestos.Application.csproj" />
   <Project Path="Repuestos.Domain/Repuestos.Domain.csproj" />
   <Project Path="Repuestos.Infrastructure/Repuestos.Infrastructure.csproj" />
+  <Project Path="Repuestos.Tests/Repuestos.Tests.csproj" />
+  <Project Path="Repuestos.Web/Repuestos.Web.csproj" />
 </Solution>

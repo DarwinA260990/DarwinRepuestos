@@ -1,4 +1,4 @@
-﻿namespace Repuestos.API.Models.Dtos
+namespace Repuestos.Application.Dtos
 {
     public class MarcaDto
     {

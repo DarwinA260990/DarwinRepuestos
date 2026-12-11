@@ -1,4 +1,4 @@
-using Repuestos.API.Models.Entities;
+using Repuestos.Domain.Entities;
 
 namespace Repuestos.Domain.Repository;
 

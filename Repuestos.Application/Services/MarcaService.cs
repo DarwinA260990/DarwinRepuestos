@@ -1,5 +1,5 @@
-using Repuestos.API.Models.Dtos;
-using Repuestos.API.Models.Entities;
+using Repuestos.Application.Dtos;
+using Repuestos.Domain.Entities;
 using Repuestos.Application.Contract;
 using Repuestos.Domain.Repository;
 

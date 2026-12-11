@@ -1,8 +1,8 @@
-﻿using Microsoft.EntityFrameworkCore.Migrations;
+using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace Repuestos.API.Migrations
+namespace Repuestos.Infrastructure.Migrations
 {
     /// <inheritdoc />
     public partial class Inicial : Migration
