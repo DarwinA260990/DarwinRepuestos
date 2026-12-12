@@ -148,14 +148,5 @@ El flujo web también se verificó con un navegador utilizando la API de pruebas
 - [Requerimientos y diseño, Word](docs/Requerimientos-Darwin-Repuestos.docx)
 - [Requerimientos y diseño, PDF](docs/Requerimientos-Darwin-Repuestos.pdf)
 - [Diagrama de clases SVG](docs/modelo-clases.svg), con fuente editable `.dot`.
-- [Presentación PDF](docs/Presentacion-Darwin-Repuestos.pdf).
-- [Presentación editable](https://chatgpt.com/space/page_821666295d688191a7fcd45e156e92a1), disponible para su propietario en ChatGPT; exportarla desde su menú para adjuntarla a la entrega.
-- [Guion de exposición](docs/guion-presentacion.md).
 
-## Entrega
 
-Publicar la versión final en `feature/proyecto-final` y entregar el enlace público de esa rama. Consultar [LEEME-PRIMERO.md](LEEME-PRIMERO.md) antes de copiarla al repositorio existente.
-
-## Alcance académico
-
-El comprobante tiene un número interno y no implementa numeración fiscal, impuestos, descuentos, cobros parciales, devoluciones ni anulación. No hay autenticación en esta versión local. Para uso comercial se deben ampliar las reglas y los controles de acceso.
