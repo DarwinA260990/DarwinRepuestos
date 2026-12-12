@@ -1,152 +1,217 @@
-# Darwin Repuestos
+# Gestor de Ventas para Tienda de Repuestos
 
-Aplicación web académica para administrar una tienda de repuestos. Incluye marcas, inventario, clientes, ventas con detalle y comprobantes imprimibles.
+Aplicación web para administrar el inventario, los clientes y las ventas de una tienda de repuestos. Permite organizar productos por marca, consultar precios y existencias, registrar ventas y generar comprobantes imprimibles.
 
-![Resumen del sistema](docs/capturas/resumen.png)
+Proyecto final académico desarrollado para aplicar arquitectura en capas, persistencia de datos y programación orientada a objetos.
 
-## Requisitos
+## Vista del sistema
 
-- Windows con SDK .NET 10 (Visual Studio 2026 puede instalarlo).
-- SQL Server Express LocalDB, instancia `MSSQLLocalDB`.
-- Navegador y conexión a Internet para restaurar NuGet.
+![Panel principal de Darwin Repuestos](docs/capturas/resumen.png)
 
-## Inicio rápido
+## Tecnologías utilizadas
 
-Desde la raíz del proyecto:
+- **Backend:** ASP.NET Core Web API con Controllers y .NET 10.
+- **Acceso a datos:** Entity Framework Core con migraciones.
+- **Base de datos:** Microsoft SQL Server LocalDB.
+- **Frontend:** HTML, CSS y JavaScript puro (Vanilla JS).
+- **Control de versiones:** Git y GitHub.
 
-1. Ejecutar `01-Preparar.cmd`. Aplica las migraciones a `RepuestosDB` y configura el certificado de desarrollo.
-2. Abrir `02-Iniciar-API.cmd` y dejar su ventana abierta.
-3. Abrir `03-Iniciar-Web.cmd` y dejar su ventana abierta.
-4. Visitar **http://localhost:5500**.
+## Objetivo del proyecto
 
-Comprobar la API en **https://localhost:7123/api/salud**. Si el navegador indica un problema con el certificado local, ejecutar `dotnet dev-certs https --trust` y volver a abrir el navegador.
+Facilitar el registro de ventas y el control de inventario de una tienda de repuestos, manteniendo relacionados los productos, sus marcas, los clientes y los detalles de cada operación.
 
-La conexión está en `Repuestos.API/appsettings.json`, clave `ConnectionStrings:DefaultConnection`. La configuración predeterminada usa autenticación de Windows y LocalDB. No contiene contraseñas.
+## Requisitos funcionales
 
-### Comandos equivalentes en CMD
+| Código | Requisito |
+|---|---|
+| RF-01 | Registrar, consultar, actualizar y eliminar marcas que no tengan repuestos asociados. |
+| RF-02 | Administrar repuestos con código único, nombre, precio, cantidad disponible y marca. |
+| RF-03 | Registrar, consultar, actualizar y eliminar clientes que no tengan ventas asociadas. |
+| RF-04 | Buscar repuestos por código, nombre o marca, y clientes por nombre o documento. |
+| RF-05 | Registrar ventas seleccionando un cliente y uno o varios repuestos. |
+| RF-06 | Validar las existencias y descontar automáticamente las unidades vendidas. |
+| RF-07 | Calcular subtotales y total utilizando los precios almacenados en la base de datos. |
+| RF-08 | Consultar e imprimir comprobantes de venta con los datos originales de la operación. |
+| RF-09 | Mostrar indicadores de ventas, importe vendido, clientes e inventario. |
+| RF-10 | Identificar repuestos con cinco unidades o menos para facilitar su reposición. |
 
-Ejecutar cada línea por separado desde la raíz. El comando `dotnet run` mantiene ocupado el CMD porque el servidor está funcionando. Usar **dos ventanas diferentes** para API y web.
+## Requisitos no funcionales
 
-```bat
-dotnet tool restore
-dotnet build Repuestos.slnx -m:1
-dotnet dev-certs https --trust
-dotnet ef database update --project Repuestos.Infrastructure --startup-project Repuestos.API --no-build
-```
+- **Separación de responsabilidades:** organización del código en capas de dominio, aplicación, infraestructura, API y frontend.
+- **Integridad de datos:** relaciones mediante claves foráneas y restricciones para proteger registros asociados.
+- **Consistencia de ventas:** registro de la venta y actualización del inventario dentro de una transacción.
+- **Validación:** comprobación de campos obligatorios, límites de longitud, precios, cantidades y registros duplicados.
+- **Usabilidad:** interfaz adaptable a diferentes tamaños de pantalla y mensajes de éxito o error.
 
-Primera ventana:
-
-```bat
-dotnet run --project Repuestos.API\Repuestos.API.csproj --launch-profile https
-```
-
-Segunda ventana:
-
-```bat
-dotnet run --project Repuestos.Web\Repuestos.Web.csproj
-```
-
-Para detener un servidor, pulsar `Ctrl+C` en su ventana.
-
-## Cómo usarlo
-
-1. Crear una marca.
-2. Crear un repuesto con marca, código único, precio y existencias.
-3. Registrar un cliente con documento único, teléfono y dirección.
-4. Abrir Ventas, seleccionar cliente y agregar productos con sus cantidades.
-5. Confirmar. El servidor calcula el total y descuenta las existencias.
-6. Abrir el comprobante e imprimirlo, o guardarlo como PDF desde la ventana de impresión del navegador.
-
-El resumen muestra ventas, importe vendido, clientes y productos con hasta cinco unidades. Los buscadores filtran inventario y clientes.
-
-## Capas
+## Arquitectura y estructura
 
 | Proyecto | Responsabilidad |
-| --- | --- |
-| `Repuestos.Domain` | Core, entidades e interfaces Repository |
-| `Repuestos.Infrastructure` | Context, repositorios EF Core y migraciones |
-| `Repuestos.Application` | Contract, Dtos y Services con validaciones |
-| `Repuestos.API` | Controllers, configuración HTTP, CORS y dependencias |
-| `Repuestos.Web` | Frontend HTML/CSS/JavaScript puro en un servidor separado |
-| `Repuestos.Tests` | Verificación de integración con SQLite temporal |
-
-Domain no depende de las demás capas. Application e Infrastructure dependen de Domain. API compone los servicios y repositorios. Web consume la API mediante `fetch`, sin acceder directamente a la base de datos.
+|---|---|
+| `Repuestos.Domain` | Entidades, clase abstracta Persona e interfaces de repositorios. |
+| `Repuestos.Application` | DTOs, contratos de servicios y validaciones de negocio. |
+| `Repuestos.Infrastructure` | Contexto de Entity Framework Core, repositorios y migraciones. |
+| `Repuestos.API` | Controllers, endpoints HTTP, configuración de conexión y registro de dependencias. |
+| `Repuestos.Web` | Interfaz de usuario con HTML, CSS y JavaScript puro. |
+| `Repuestos.Tests` | Pruebas de integración con una base temporal. |
+| `docs` | Requerimientos, diagrama de clases, presentación, capturas y ejemplos de solicitudes. |
 
 ### Arquitectura distribuida
 
-El navegador usa la web en el puerto 5500 y realiza peticiones HTTP/JSON a la API HTTPS del puerto 7123. La API accede a SQL Server. El frontend y la API se ejecutan en procesos independientes, aunque la demostración local utiliza un solo equipo.
+El frontend y la API se ejecutan como aplicaciones independientes:
 
-Para ejecutarlos en máquinas distintas: cambiar la constante `API` de `Repuestos.Web/wwwroot/app.js`, las direcciones de escucha, los orígenes CORS de `Repuestos.API/Program.cs` y la cadena de conexión a una instancia accesible de SQL Server. LocalDB se usa para la entrega local, no como servidor de base de datos en red.
+- **Frontend:** `http://localhost:5500`
+- **API:** `https://localhost:7123`
+- **Persistencia:** SQL Server LocalDB, accesible desde el backend.
 
-## Modelo y reglas de negocio
+El navegador consume la API mediante solicitudes HTTP y respuestas JSON. La API utiliza servicios y repositorios para acceder a la base de datos.
+
+Durante la demostración, los componentes se ejecutan en el mismo equipo. Su ejecución en equipos diferentes requiere configurar las direcciones, CORS y una instancia de SQL Server accesible por red.
+
+## Modelo de datos
+
+Las entidades principales son:
+
+- **Marca:** identifica al fabricante de los repuestos.
+- **Repuesto:** almacena código, nombre, precio, existencias y marca.
+- **Cliente:** contiene los datos de identificación y contacto.
+- **Venta:** registra fecha, cliente, total y datos históricos del comprador.
+- **DetalleVenta:** identifica los productos vendidos, sus cantidades y precios originales.
 
 ![Diagrama de clases](docs/modelo-clases.png)
 
-- Marca tiene muchos repuestos. Cliente tiene muchas ventas.
-- Venta contiene detalles; cada detalle corresponde a un repuesto.
-- Cada venta requiere de 1 a 100 líneas, con cantidades positivas y stock suficiente.
-- El servidor usa los precios de la base de datos. El cliente HTTP no decide el importe.
-- Las líneas del mismo repuesto se agrupan antes de comprobar el inventario.
-- Venta e inventario se guardan en una transacción serializable. Un error revierte la operación completa.
-- La versión de concurrencia `rowversion` protege las actualizaciones de repuestos ante modificaciones simultáneas dentro de una operación.
-- Las facturas conservan el precio y los datos del cliente originales.
-- No se permite eliminar marcas con repuestos ni clientes o repuestos facturados.
-- Las ventas emitidas se consultan, sin edición ni eliminación.
+## Aplicación de conceptos de POO
 
-## POO
+| Concepto | Implementación |
+|---|---|
+| Clases normales | Marca, Repuesto, Cliente, Venta y DetalleVenta. |
+| Constructores | Cliente inicializa sus datos; Venta y DetalleVenta capturan los datos de la operación. |
+| Clase abstracta | Persona reúne los atributos comunes de identificación y contacto. |
+| Método abstracto | Persona declara `ObtenerIdentificacion()`. |
+| Herencia | Cliente hereda de Persona. |
+| Polimorfismo | Cliente implementa `ObtenerIdentificacion()` mediante `override`. |
+| Sobrecarga | Venta incluye `CalcularTotal()` y `CalcularTotal(detalles)`. |
+| Interfaces | Los contratos de servicios y repositorios permiten separar sus definiciones de sus implementaciones. |
 
-- Clases concretas: Marca, Repuesto, Cliente, Venta y DetalleVenta.
-- Constructores: Cliente inicializa datos personales; Venta y DetalleVenta capturan datos históricos.
-- Abstracción: Persona declara `ObtenerIdentificacion()`.
-- Herencia y polimorfismo: Cliente hereda Persona e implementa el método con `override`.
-- Sobrecarga: `Venta.CalcularTotal()` y `Venta.CalcularTotal(IEnumerable<DetalleVenta>)`.
-- Interfaces: servicios y repositorios se registran mediante inyección de dependencias.
+## Requisitos de ejecución
 
-## Endpoints
+- Windows con SDK .NET 10.
+- SQL Server Express LocalDB con la instancia `MSSQLLocalDB`.
+- Navegador actualizado.
+- Conexión a Internet para restaurar los paquetes NuGet.
 
-| Recurso | Operaciones |
-| --- | --- |
-| `/api/Marcas` | GET, POST |
-| `/api/Marcas/{id}` | GET, PUT, DELETE |
-| `/api/Repuestos` | GET, POST |
-| `/api/Repuestos/{id}` | GET, PUT, DELETE |
-| `/api/Clientes` | GET, POST |
-| `/api/Clientes/{id}` | GET, PUT, DELETE |
-| `/api/Ventas` | GET, POST |
-| `/api/Ventas/{id}` | GET |
-| `/api/salud` | GET, disponibilidad del proceso API |
+Se puede abrir la solución `Repuestos.slnx` en Visual Studio 2026.
 
-OpenAPI está disponible en desarrollo en `/openapi/v1.json`. El endpoint de salud verifica que la API responde; no verifica la conexión de base de datos. Las consultas a los recursos sí la utilizan.
+## Instalación y ejecución local
 
-Ver ejemplos en [docs/solicitudes.http](docs/solicitudes.http). Las respuestas pueden incluir 400 por datos inválidos, 404 por registro inexistente y 409 por conflicto de negocio o persistencia. El borrado de una marca con repuestos mantiene la respuesta 400 de la versión anterior.
+### 1. Obtener el proyecto
 
-## Migraciones y base existente
+```bat
+git clone --branch feature/proyecto-final https://github.com/DarwinA260990/DarwinRepuestos.git
+cd DarwinRepuestos
+```
 
-Se conserva la migración `20261009195650_Inicial`. La migración `VentasYClientes` agrega Clientes, Ventas, DetallesVenta y una columna de versión a Repuestos. No elimina ni vuelve a crear Marcas o Repuestos. Las migraciones residen en Infrastructure.
+### 2. Configurar la conexión
 
-`dotnet ef database update` funciona tanto con una base nueva como con la base anterior que ya tiene la migración Inicial aplicada. No borrar la base ni su tabla `__EFMigrationsHistory`. Si aparecen errores de tablas ya existentes, revisar primero el historial y la cadena de conexión.
+Revisar `ConnectionStrings:DefaultConnection` en:
 
-El script SQL idempotente está en `docs/base-datos.sql`. Es una alternativa de revisión/aplicación, no un paso adicional después de aplicar las migraciones.
+```text
+Repuestos.API/appsettings.json
+```
+
+La configuración incluida utiliza SQL Server LocalDB y autenticación de Windows.
+
+### 3. Preparar el proyecto y la base de datos
+
+Ejecutar desde la raíz:
+
+```bat
+01-Preparar.cmd
+```
+
+El archivo restaura las herramientas, compila la solución, configura el certificado HTTPS de desarrollo y aplica las migraciones.
+
+Si Windows bloquea `dotnet-tools.json` después de descargar un ZIP, abrir las propiedades de ese archivo y marcar **Desbloquear**.
+
+### 4. Iniciar la API
+
+```bat
+02-Iniciar-API.cmd
+```
+
+Mantener abierta esa ventana. Se puede comprobar que la API responde en:
+
+```text
+https://localhost:7123/api/salud
+```
+
+### 5. Iniciar el frontend
+
+En otra ventana:
+
+```bat
+03-Iniciar-Web.cmd
+```
+
+Abrir:
+
+```text
+http://localhost:5500
+```
+
+Mantener abiertas ambas ventanas mientras se utiliza el sistema. Para detener los servidores, pulsar `Ctrl+C` en cada una.
+
+## Ejemplo de uso
+
+1. Registrar una marca.
+2. Crear un repuesto con precio y diez unidades disponibles.
+3. Registrar un cliente.
+4. Crear una venta de dos unidades.
+5. Consultar la factura generada.
+6. Comprobar que el inventario ahora muestra ocho unidades.
+
+El sistema impide eliminar un repuesto que ya aparece en una venta.
+
+## Reglas de negocio
+
+- El código del repuesto y el documento del cliente deben ser únicos.
+- Los precios deben ser positivos y tener hasta dos decimales.
+- Las existencias no pueden ser negativas.
+- Una venta requiere un cliente existente y cantidades positivas.
+- No se permite vender una cantidad superior al inventario disponible.
+- El servidor determina los precios y el total.
+- Si falla una línea, la venta completa se revierte.
+- Las facturas conservan los precios y datos del cliente originales.
+- Las ventas registradas se consultan sin edición ni eliminación.
 
 ## Pruebas
 
-Ejecutar `04-Pruebas.cmd` o:
+Ejecutar:
 
 ```bat
-dotnet build Repuestos.Tests\Repuestos.Tests.csproj -m:1
-dotnet run --project Repuestos.Tests\Repuestos.Tests.csproj --no-build
+04-Pruebas.cmd
 ```
 
-El ejecutable inicia una API de pruebas en el puerto 6180, crea una base SQLite temporal y realiza 41 comprobaciones con los Controllers, servicios y repositorios reales. No usa ni modifica LocalDB. Al terminar elimina la base temporal. No usa `dotnet test` porque es un ejecutable de integración con aserciones propias.
+El proyecto incluye 41 comprobaciones de integración sobre rutas HTTP, validaciones, duplicados, existencias, transacciones, conservación del historial y conceptos de POO.
 
-Incluye validación de campos, duplicados, stock insuficiente, reversión de una venta con detalle inválido, total, agrupación de productos, historial, relaciones y POO. SQLite sustituye la generación de rowversion; esta prueba no verifica la migración ni la concurrencia específicas de SQL Server. Es necesario ejecutar la preparación y el recorrido de venta en Windows antes de entregar.
+Las pruebas usan una base SQLite temporal y no modifican LocalDB. La configuración de pruebas sustituye la generación de `rowversion`, por lo que no verifica la concurrencia específica de SQL Server.
 
-El flujo web también se verificó con un navegador utilizando la API de pruebas y datos temporales. Las capturas incluidas corresponden a esa prueba, no a los datos personales del estudiante.
+## Documentación
 
-## Documentación y presentación
+- [Documento de requerimientos — PDF](docs/Requerimientos-Darwin-Repuestos.pdf)
+- [Documento de requerimientos — Word](docs/Requerimientos-Darwin-Repuestos.docx)
+- [Presentación del proyecto](docs/Presentacion-Darwin-Repuestos.pdf)
+- [Guion de exposición](docs/guion-presentacion.md)
+- [Diagrama de clases](docs/modelo-clases.svg)
+- [Script SQL idempotente](docs/base-datos.sql)
+- [Ejemplos de solicitudes HTTP](docs/solicitudes.http)
 
-- [Requerimientos y diseño, Word](docs/Requerimientos-Darwin-Repuestos.docx)
-- [Requerimientos y diseño, PDF](docs/Requerimientos-Darwin-Repuestos.pdf)
-- [Diagrama de clases SVG](docs/modelo-clases.svg), con fuente editable `.dot`.
+## Alcance académico
 
+Los comprobantes utilizan numeración interna. Esta versión no incluye facturación fiscal, impuestos, descuentos, devoluciones, anulación de ventas ni autenticación de usuarios.
 
+## Autor
+
+**Darwin Alexander De Gracia**  
+**Matrícula:** 2024-1733  
+**Institución:** Instituto Tecnológico de Las Américas (ITLA)  
+**GitHub:** [@DarwinA260990](https://github.com/DarwinA260990)
